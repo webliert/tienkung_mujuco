@@ -1,0 +1,16 @@
+# xSIM_MUJOCO 第三方 Python 依赖
+# 使用方式：pip install -r requirements.txt
+#
+# 说明：
+#   - ROS2 相关依赖（rclpy、bodyctrl_msgs、launch）来自 apt 或本地 .deb，
+#     请按 README.md "安装依赖" 章节配置。
+#   - matplotlib 的 TkAgg 后端需要系统包 python3-tk
+#     （Ubuntu/Debian: sudo apt install python3-tk）。
+
+mujoco>=3.0
+numpy>=1.20
+matplotlib>=3.5
+scipy>=1.7
+pynput>=1.7
+urdf2mjcf
+pillow>=9.0

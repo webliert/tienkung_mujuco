@@ -1,7 +1,12 @@
-# These are some examples of commonly ignored file patterns.
-# You should customize this list as applicable to your project.
-# Learn more about .gitignore:
-#     https://www.atlassian.com/git/tutorials/saving-changes/gitignore
+# VSCode 配置（按需保留本地，不入库）
+.vscode
+
+# Python cache
+**/__pycache__/
+*.py[cod]
+
+# ROS bag files
+**/bag/**
 
 # Node artifact files
 node_modules/
@@ -9,9 +14,6 @@ dist/
 
 # Compiled Java class files
 *.class
-
-# Compiled Python bytecode
-*.py[cod]
 
 # Log files
 *.log
@@ -21,7 +23,6 @@ dist/
 
 # Maven
 target/
-dist/
 
 # JetBrains IDE
 .idea/

@@ -98,6 +98,102 @@ class RobotSimulator:
             self.waist_joint_names = [
                 'waist_yaw_joint', 
             ]
+        elif robot_config == 'tienkung_lite':
+            # 天工轻量版配置（无腰部、无头部、4自由度手臂）
+            self.motor_id_to_joint = {
+                # 左臂
+                11: 'shoulder_pitch_l_joint',
+                12: 'shoulder_roll_l_joint',
+                13: 'shoulder_yaw_l_joint',
+                14: 'elbow_pitch_l_joint',
+                # 右臂
+                21: 'shoulder_pitch_r_joint',
+                22: 'shoulder_roll_r_joint',
+                23: 'shoulder_yaw_r_joint',
+                24: 'elbow_pitch_r_joint',
+                # 左腿
+                51: 'hip_roll_l_joint',
+                52: 'hip_pitch_l_joint',
+                53: 'hip_yaw_l_joint',
+                54: 'knee_pitch_l_joint',
+                55: 'ankle_pitch_l_joint',
+                56: 'ankle_roll_l_joint',
+                # 右腿
+                61: 'hip_roll_r_joint',
+                62: 'hip_pitch_r_joint',
+                63: 'hip_yaw_r_joint',
+                64: 'knee_pitch_r_joint',
+                65: 'ankle_pitch_r_joint',
+                66: 'ankle_roll_r_joint'
+            }
+            
+            # 双臂关节名称（4自由度）
+            self.arm_joint_names = [
+                'shoulder_pitch_l_joint', 'shoulder_roll_l_joint',
+                'shoulder_yaw_l_joint', 'elbow_pitch_l_joint',
+                'shoulder_pitch_r_joint', 'shoulder_roll_r_joint',
+                'shoulder_yaw_r_joint', 'elbow_pitch_r_joint',
+            ]
+            # 腰部关节名（无）
+            self.waist_joint_names = []
+        elif robot_config == 'tiangong2_pro':
+            # 天工2.0pro完整配置（头部+完整手臂+腰部+腿部）
+            self.motor_id_to_joint = {
+                # 头部
+                1: 'head_yaw_joint',
+                2: 'head_pitch_joint',
+                3: 'head_roll_joint',
+                # 左臂（7自由度）
+                11: 'shoulder_pitch_l_joint',
+                12: 'shoulder_roll_l_joint',
+                13: 'shoulder_yaw_l_joint',
+                14: 'elbow_pitch_l_joint',
+                15: 'elbow_yaw_l_joint',
+                16: 'wrist_pitch_l_joint',
+                17: 'wrist_roll_l_joint',
+                # 右臂（7自由度）
+                21: 'shoulder_pitch_r_joint',
+                22: 'shoulder_roll_r_joint',
+                23: 'shoulder_yaw_r_joint',
+                24: 'elbow_pitch_r_joint',
+                25: 'elbow_yaw_r_joint',
+                26: 'wrist_pitch_r_joint',
+                27: 'wrist_roll_r_joint',
+                # 腰部
+                33: 'body_yaw_joint',
+                # 左腿
+                51: 'hip_roll_l_joint',
+                52: 'hip_pitch_l_joint',
+                53: 'hip_yaw_l_joint',
+                54: 'knee_pitch_l_joint',
+                55: 'ankle_pitch_l_joint',
+                56: 'ankle_roll_l_joint',
+                # 右腿
+                61: 'hip_roll_r_joint',
+                62: 'hip_pitch_r_joint',
+                63: 'hip_yaw_r_joint',
+                64: 'knee_pitch_r_joint',
+                65: 'ankle_pitch_r_joint',
+                66: 'ankle_roll_r_joint'
+            }
+            
+            # 头部关节名称
+            self.head_joint_names = [
+                'head_yaw_joint', 'head_pitch_joint', 'head_roll_joint',
+            ]
+            # 双臂关节名称（7自由度）
+            self.arm_joint_names = [
+                'shoulder_pitch_l_joint', 'shoulder_roll_l_joint',
+                'shoulder_yaw_l_joint', 'elbow_pitch_l_joint', 'elbow_yaw_l_joint',
+                'wrist_pitch_l_joint', 'wrist_roll_l_joint',
+                'shoulder_pitch_r_joint', 'shoulder_roll_r_joint',
+                'shoulder_yaw_r_joint', 'elbow_pitch_r_joint', 'elbow_yaw_r_joint',
+                'wrist_pitch_r_joint', 'wrist_roll_r_joint'
+            ]
+            # 腰部关节名
+            self.waist_joint_names = [
+                'body_yaw_joint',
+            ]
         else:
             # 全配置（包含手腕关节）
             self.motor_id_to_joint = {
@@ -174,6 +270,12 @@ class RobotSimulator:
         self.elastic_band = ElasticBand(enable=True)
         # 根据配置设置弹性带连接的链接
         if robot_config == '21':
+            self.band_attached_link = self.model.body("waist_yaw_link").id
+        elif robot_config == 'tienkung_lite':
+            # tienkung2_lite 没有腰部，连接到 Base_link
+            self.band_attached_link = self.model.body("Base_link").id
+        elif robot_config == 'tiangong2_pro':
+            # tiangong2_pro 有腰部，连接到 waist_yaw_link
             self.band_attached_link = self.model.body("waist_yaw_link").id
         else:
             self.band_attached_link = self.model.body("waist_pitch_link").id
@@ -712,7 +814,7 @@ class RobotSimulator:
                 # 控制仿真速度
                 time_until_next_step = self.model.opt.timestep - (time.perf_counter() -
                                                                   step_start)
-                print(f'sim timestep: {time_until_next_step}')
+                # print(f'sim timestep: {time_until_next_step}')
                 if time_until_next_step > 0:
                     time.sleep(time_until_next_step)
 
@@ -899,6 +1001,8 @@ def main():
     # 设置模型注册表
     model_registry = {
         'evt2': '../resources/evt2/urdf/evt2.xml',
+        'tienkung2_lite': '../resources/tienkung2_lite/mjcf/tienkung2_lite.xml',
+        'tiangong2_pro': '../resources/tiangong2_pro/tiangong2pro_pos.xml',
         'tg3': '../resources/tiangong3/urdf/tiangong3.xml',
         'tg3_terrain': '../resources/tiangong3/urdf/scene_terrain.xml',
     }
@@ -909,8 +1013,8 @@ def main():
                         choices=list(model_registry.keys()),
                         help='要加载的机器人模型')
     parser.add_argument('--config', '-c', type=str, default='full',
-                        choices=['full', '21'],
-                        help='机器人配置 (full=完整配置, 21=21自由度配置)')
+                        choices=['full', '21', 'tienkung_lite', 'tiangong2_pro'],
+                        help='机器人配置 (full=完整配置, 21=21自由度配置, tienkung_lite=天工轻量版, tiangong2_pro=天工2.0pro)')
 
     args = parser.parse_args()
 
@@ -930,10 +1034,27 @@ def main():
                                    daemon=True,
                                    name="ROS2_Spin_Thread")
     spin_thread.start()
-    simulator = RobotSimulator(model_path, node, debug=False, robot_config=args.config)
+    try:
+        simulator = RobotSimulator(model_path, node, debug=False, robot_config=args.config)
 
-    # 运行仿真
-    simulator.start()
+        # 运行仿真
+        simulator.start()
+    except KeyboardInterrupt:
+        print("\nReceived KeyboardInterrupt in main...")
+    finally:
+        # 确保 ROS2 正确关闭
+        try:
+            node.destroy_node()
+        except Exception as e:
+            print(f"Error destroying node: {e}")
+        
+        if rclpy.ok():
+            print("Shutting down ROS2...")
+            rclpy.shutdown()
+        
+        # 等待 spin 线程结束
+        spin_thread.join(timeout=2.0)
+        print("ROS2 shutdown complete.")
 
 
 if __name__ == "__main__":
